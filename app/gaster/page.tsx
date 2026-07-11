@@ -14,6 +14,7 @@ type Gast = {
 export default function Gaster() {
 
   const [gaster, setGaster] = useState<Gast[]>([]);
+  const [laddat, setLaddat] = useState(false);
   const [visarForm, setVisarForm] = useState(false);
 
   const [namn, setNamn] = useState("");
@@ -23,24 +24,29 @@ export default function Gaster() {
   const [bord, setBord] = useState("");
 
 
+  // Hämtar sparade gäster när sidan öppnas
   useEffect(() => {
-    const sparat = localStorage.getItem("gaster");
+  const sparat = localStorage.getItem("gaster");
 
-    if (sparat) {
-      setGaster(JSON.parse(sparat));
-    }
-  }, []);
+  if (sparat) {
+    setGaster(JSON.parse(sparat));
+  }
+
+  setLaddat(true);
+}, []);
 
 
+  // Sparar gäster varje gång listan ändras
   useEffect(() => {
+  if (laddat) {
     localStorage.setItem("gaster", JSON.stringify(gaster));
-  }, [gaster]);
+  }
+}, [gaster, laddat]);
 
 
   function laggTillGast() {
 
     if (!namn.trim()) return;
-
 
     const nyGast: Gast = {
       id: Date.now(),
@@ -48,11 +54,10 @@ export default function Gaster() {
       osa,
       specialkost,
       plusOne,
-      bord
+      bord,
     };
 
-
-    setGaster([...gaster, nyGast]);
+    setGaster((gamla) => [...gamla, nyGast]);
 
     setNamn("");
     setOsa("Väntar");
@@ -63,156 +68,140 @@ export default function Gaster() {
   }
 
 
-  function taBort(id:number) {
+  function taBort(id: number) {
 
-    setGaster(
-      gaster.filter(gast => gast.id !== id)
+    setGaster((gamla) =>
+      gamla.filter((gast) => gast.id !== id)
     );
 
   }
 
 
   return (
+    <div>
 
-    <main className="min-h-screen bg-green-950 p-6">
+      <div className="mb-8 flex items-center justify-between">
 
-      <div className="mx-auto max-w-5xl">
+        <h1 className="text-4xl font-serif text-white">
+          👥 Gästlista
+        </h1>
+
+        <button
+          onClick={() => setVisarForm(true)}
+          className="rounded-xl bg-green-700 px-5 py-3 text-white"
+        >
+          + Lägg till gäst
+        </button>
+
+      </div>
 
 
-        <div className="flex justify-between items-center mb-6">
+      {visarForm && (
 
-          <h1 className="text-4xl text-white font-serif">
-            👥 Gästlista
-          </h1>
+        <div className="mb-8 rounded-3xl bg-stone-50 p-6">
+
+          <input
+            className="mb-3 w-full rounded-xl border p-3 text-black"
+            placeholder="Namn"
+            value={namn}
+            onChange={(e) => setNamn(e.target.value)}
+          />
+
+
+          <select
+            className="mb-3 w-full rounded-xl border p-3 text-black"
+            value={osa}
+            onChange={(e) => setOsa(e.target.value)}
+          >
+            <option>Väntar</option>
+            <option>Kommer</option>
+            <option>Kan inte komma</option>
+          </select>
+
+
+          <input
+            className="mb-3 w-full rounded-xl border p-3 text-black"
+            placeholder="Specialkost"
+            value={specialkost}
+            onChange={(e) => setSpecialkost(e.target.value)}
+          />
+
+
+          <label className="mb-3 flex gap-2 text-black">
+            <input
+              type="checkbox"
+              checked={plusOne}
+              onChange={(e) => setPlusOne(e.target.checked)}
+            />
+            Plus one
+          </label>
+
+
+          <input
+            className="mb-3 w-full rounded-xl border p-3 text-black"
+            placeholder="Bord"
+            value={bord}
+            onChange={(e) => setBord(e.target.value)}
+          />
 
 
           <button
-            onClick={() => setVisarForm(true)}
-            className="rounded-xl bg-green-700 px-5 py-3 text-white"
+            onClick={laggTillGast}
+            className="rounded-xl bg-green-900 px-5 py-3 text-white"
           >
-            + Lägg till gäst
+            Spara gäst
           </button>
 
         </div>
 
-
-        {visarForm && (
-
-          <div className="bg-stone-50 rounded-3xl p-6 mb-6">
-
-            <input
-              className="w-full rounded-xl border p-3 text-black mb-3"
-              placeholder="Namn"
-              value={namn}
-              onChange={(e)=>setNamn(e.target.value)}
-            />
+      )}
 
 
-            <select
-              className="w-full rounded-xl border p-3 text-black mb-3"
-              value={osa}
-              onChange={(e)=>setOsa(e.target.value)}
-            >
-              <option>Väntar</option>
-              <option>Kommer</option>
-              <option>Kan inte komma</option>
-            </select>
+
+      <div className="grid gap-5 md:grid-cols-2">
+
+        {gaster.map((gast) => (
+
+          <div
+            key={gast.id}
+            className="rounded-3xl bg-stone-50 p-6"
+          >
+
+            <h2 className="text-2xl font-semibold text-black">
+              {gast.namn}
+            </h2>
 
 
-            <input
-              className="w-full rounded-xl border p-3 text-black mb-3"
-              placeholder="Specialkost"
-              value={specialkost}
-              onChange={(e)=>setSpecialkost(e.target.value)}
-            />
+            <p className="text-gray-700">
+              ✅ OSA: {gast.osa}
+            </p>
 
+            <p className="text-gray-700">
+              🍽️ Kost: {gast.specialkost}
+            </p>
 
-            <label className="text-black flex gap-2 mb-3">
+            <p className="text-gray-700">
+              ➕ Plus one: {gast.plusOne ? "Ja" : "Nej"}
+            </p>
 
-              <input
-                type="checkbox"
-                checked={plusOne}
-                onChange={(e)=>setPlusOne(e.target.checked)}
-              />
-
-              Plus one
-
-            </label>
-
-
-            <input
-              className="w-full rounded-xl border p-3 text-black mb-3"
-              placeholder="Bord"
-              value={bord}
-              onChange={(e)=>setBord(e.target.value)}
-            />
+            <p className="text-gray-700">
+              🪑 Bord: {gast.bord || "Ej placerad"}
+            </p>
 
 
             <button
-              onClick={laggTillGast}
-              className="rounded-xl bg-green-800 px-5 py-3 text-white"
+              onClick={() => taBort(gast.id)}
+              className="mt-4 text-red-600"
             >
-              Spara gäst
+              Ta bort
             </button>
 
           </div>
 
-        )}
-
-
-
-        <div className="grid gap-5 md:grid-cols-2">
-
-
-          {gaster.map((gast)=>(
-
-            <div
-              key={gast.id}
-              className="rounded-3xl bg-stone-50 p-6 shadow"
-            >
-
-              <h2 className="text-2xl text-black font-semibold">
-                {gast.namn}
-              </h2>
-
-
-              <p className="text-gray-700">
-                ✅ OSA: {gast.osa}
-              </p>
-
-              <p className="text-gray-700">
-                🍽️ Kost: {gast.specialkost}
-              </p>
-
-              <p className="text-gray-700">
-                ➕ Plus one: {gast.plusOne ? "Ja" : "Nej"}
-              </p>
-
-              <p className="text-gray-700">
-                🪑 Bord: {gast.bord || "Ej placerad"}
-              </p>
-
-
-              <button
-                onClick={()=>taBort(gast.id)}
-                className="mt-4 text-red-600"
-              >
-                Ta bort
-              </button>
-
-
-            </div>
-
-          ))}
-
-
-        </div>
-
+        ))}
 
       </div>
 
-    </main>
-
+    </div>
   );
-
 }
