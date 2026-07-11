@@ -229,9 +229,21 @@ useEffect(() => {
             </h2>
 
 
-            <p className="text-gray-700">
-              ✅ OSA: {gast.osa}
-            </p>
+            <div
+  className={
+    gast.osa === "Kommer"
+      ? "text-green-700 font-semibold"
+      : gast.osa === "Kan inte komma"
+      ? "text-red-700 font-semibold"
+      : "text-yellow-700 font-semibold"
+  }
+>
+  {gast.osa === "Kommer" && "🟢"}
+  {gast.osa === "Väntar" && "🟡"}
+  {gast.osa === "Kan inte komma" && "🔴"}
+
+  {" "}OSA: {gast.osa}
+</div>
 
             <p className="text-gray-700">
               🍽️ Kost: {gast.specialkost}
