@@ -16,12 +16,13 @@ export default function Gaster() {
   const [gaster, setGaster] = useState<Gast[]>([]);
   const [laddat, setLaddat] = useState(false);
   const [visarForm, setVisarForm] = useState(false);
-
+  const [redigerarId, setRedigerarId] = useState<number | null>(null);
   const [namn, setNamn] = useState("");
   const [osa, setOsa] = useState("Väntar");
   const [specialkost, setSpecialkost] = useState("Ingen");
   const [plusOne, setPlusOne] = useState(false);
   const [bord, setBord] = useState("");
+  const [allaBord, setAllaBord] = useState<string[]>([]);
 
 
   // Hämtar sparade gäster när sidan öppnas
@@ -42,11 +43,42 @@ export default function Gaster() {
     localStorage.setItem("gaster", JSON.stringify(gaster));
   }
 }, [gaster, laddat]);
+useEffect(() => {
+  const sparadeBord = localStorage.getItem("bord");
+
+  if (sparadeBord) {
+    const lista = JSON.parse(sparadeBord);
+
+    setAllaBord(
+      lista.map((bord:any) => bord.namn)
+    );
+  }
+}, []);
 
 
   function laggTillGast() {
 
-    if (!namn.trim()) return;
+  if (!namn.trim()) return;
+
+
+  if (redigerarId !== null) {
+
+    setGaster((gamla) =>
+      gamla.map((gast) =>
+        gast.id === redigerarId
+          ? {
+              ...gast,
+              namn,
+              osa,
+              specialkost,
+              plusOne,
+              bord,
+            }
+          : gast
+      )
+    );
+
+  } else {
 
     const nyGast: Gast = {
       id: Date.now(),
@@ -59,14 +91,18 @@ export default function Gaster() {
 
     setGaster((gamla) => [...gamla, nyGast]);
 
-    setNamn("");
-    setOsa("Väntar");
-    setSpecialkost("Ingen");
-    setPlusOne(false);
-    setBord("");
-    setVisarForm(false);
   }
 
+
+  setNamn("");
+  setOsa("Väntar");
+  setSpecialkost("Ingen");
+  setPlusOne(false);
+  setBord("");
+  setRedigerarId(null);
+  setVisarForm(false);
+
+}
 
   function taBort(id: number) {
 
@@ -75,6 +111,18 @@ export default function Gaster() {
     );
 
   }
+  function redigeraGast(gast: Gast) {
+
+  setRedigerarId(gast.id);
+
+  setNamn(gast.namn);
+  setOsa(gast.osa);
+  setSpecialkost(gast.specialkost);
+  setPlusOne(gast.plusOne);
+  setBord(gast.bord);
+
+  setVisarForm(true);
+}
 
 
   return (
@@ -137,19 +185,28 @@ export default function Gaster() {
           </label>
 
 
-          <input
-            className="mb-3 w-full rounded-xl border p-3 text-black"
-            placeholder="Bord"
-            value={bord}
-            onChange={(e) => setBord(e.target.value)}
-          />
+          <select
+  className="mb-3 w-full rounded-xl border p-3 text-black"
+  value={bord}
+  onChange={(e) => setBord(e.target.value)}
+>
+  <option value="">
+    Ej placerad
+  </option>
 
+  {allaBord.map((namn) => (
+    <option key={namn} value={namn}>
+      {namn}
+    </option>
+  ))}
+
+</select>
 
           <button
             onClick={laggTillGast}
             className="rounded-xl bg-green-900 px-5 py-3 text-white"
           >
-            Spara gäst
+            {redigerarId !== null ? "Spara ändring" : "Spara gäst"}
           </button>
 
         </div>
@@ -190,11 +247,18 @@ export default function Gaster() {
 
 
             <button
-              onClick={() => taBort(gast.id)}
-              className="mt-4 text-red-600"
-            >
-              Ta bort
-            </button>
+  onClick={() => redigeraGast(gast)}
+  className="mt-4 mr-4 text-green-700"
+>
+  Redigera
+</button>
+
+<button
+  onClick={() => taBort(gast.id)}
+  className="mt-4 text-red-600"
+>
+  Ta bort
+</button>
 
           </div>
 

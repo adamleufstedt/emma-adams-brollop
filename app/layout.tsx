@@ -32,10 +32,10 @@ export default function RootLayout({
 
       <body className="min-h-screen bg-green-950">
 
-        <div className="flex min-h-screen">
+        <div className="flex min-h-screen flex-col md:flex-row">
 
 
-          <aside className="w-64 bg-green-900 p-6 text-white">
+          <aside className="w-full bg-green-900 p-6 text-white md:w-64">
 
 
             <h1 className="mb-8 text-2xl font-serif">
@@ -45,7 +45,7 @@ export default function RootLayout({
             </h1>
 
 
-            <nav className="space-y-3">
+            <nav className="flex flex-wrap gap-2 md:block md:space-y-3">
 
 
               <Link
@@ -86,14 +86,15 @@ export default function RootLayout({
               >
                 🪑 Bordsplacering
               </Link>
-
-
               <Link
-                href="/leverantorer"
-                className="block rounded-xl p-3 hover:bg-green-800"
-              >
-                📞 Leverantörer
-              </Link>
+  href="/schema"
+  className="block rounded-xl p-3 hover:bg-green-800"
+>
+  🗓️ Schema
+</Link>
+
+
+              
 
 
             </nav>
@@ -103,7 +104,7 @@ export default function RootLayout({
 
 
 
-          <main className="flex-1 p-8">
+          <main className="flex-1 p-4 md:p-8">
 
             {children}
 
