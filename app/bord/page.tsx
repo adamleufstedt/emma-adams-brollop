@@ -11,6 +11,7 @@ type Gast = {
   id: number;
   namn: string;
   bord: string;
+  bordId: number | null;
 };
 
 
@@ -170,8 +171,8 @@ export default function Bord() {
 
 
   {gaster
-    .filter((gast) => gast.bord === bord.namn)
-    .map((gast) => (
+  .filter((gast) => gast.bordId === bord.id)
+  .map((gast) => (
 
       <p
         key={gast.id}
@@ -186,8 +187,8 @@ export default function Bord() {
   <p className="mt-2 text-sm text-gray-500">
     {
       gaster.filter(
-        (gast) => gast.bord === bord.namn
-      ).length
+  (gast) => gast.bordId === bord.id
+).length
     } / {bord.platser} platser använda
   </p>
 

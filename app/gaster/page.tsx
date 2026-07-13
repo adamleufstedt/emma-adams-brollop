@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
+type Bord = {
+  id: number;
+  namn: string;
+};
 type Gast = {
   id: number;
   namn: string;
@@ -9,6 +12,7 @@ type Gast = {
   specialkost: string;
   plusOne: boolean;
   bord: string;
+  bordId: number | null;
 };
 
 export default function Gaster() {
@@ -22,18 +26,57 @@ export default function Gaster() {
   const [specialkost, setSpecialkost] = useState("Ingen");
   const [plusOne, setPlusOne] = useState(false);
   const [bord, setBord] = useState("");
-  const [allaBord, setAllaBord] = useState<string[]>([]);
+  const [allaBord, setAllaBord] = useState<Bord[]>([]);
 
 
   // Hämtar sparade gäster när sidan öppnas
   useEffect(() => {
   const sparat = localStorage.getItem("gaster");
+const sparadeBord = localStorage.getItem("bord");
 
-  if (sparat) {
-    setGaster(JSON.parse(sparat));
+if (sparat) {
+
+  const gastLista = JSON.parse(sparat);
+
+  if (sparadeBord) {
+
+    const bordLista = JSON.parse(sparadeBord);
+
+    const uppdateradeGaster = gastLista.map((gast:any) => {
+
+      if (gast.bordId === undefined) {
+
+        const hittatBord = bordLista.find(
+          (bord:any) => bord.namn === gast.bord
+        );
+
+        return {
+          ...gast,
+          bordId: hittatBord ? hittatBord.id : null,
+        };
+
+      }
+
+      return gast;
+
+    });
+
+    setGaster(uppdateradeGaster);
+
+    localStorage.setItem(
+      "gaster",
+      JSON.stringify(uppdateradeGaster)
+    );
+
+  } else {
+
+    setGaster(gastLista);
+
   }
 
-  setLaddat(true);
+}
+
+setLaddat(true);
 }, []);
 
 
@@ -49,9 +92,7 @@ useEffect(() => {
   if (sparadeBord) {
     const lista = JSON.parse(sparadeBord);
 
-    setAllaBord(
-      lista.map((bord:any) => bord.namn)
-    );
+    setAllaBord(lista);
   }
 }, []);
 
@@ -63,31 +104,37 @@ useEffect(() => {
 
   if (redigerarId !== null) {
 
-    setGaster((gamla) =>
-      gamla.map((gast) =>
-        gast.id === redigerarId
-          ? {
-              ...gast,
-              namn,
-              osa,
-              specialkost,
-              plusOne,
-              bord,
-            }
-          : gast
-      )
-    );
+    const valtBord = allaBord.find((b) => b.namn === bord);
+
+setGaster((gamla) =>
+  gamla.map((gast) =>
+    gast.id === redigerarId
+      ? {
+          ...gast,
+          namn,
+          osa,
+          specialkost,
+          plusOne,
+          bord,
+          bordId: valtBord ? valtBord.id : null,
+        }
+      : gast
+  )
+);
 
   } else {
 
-    const nyGast: Gast = {
-      id: Date.now(),
-      namn,
-      osa,
-      specialkost,
-      plusOne,
-      bord,
-    };
+    const valtBord = allaBord.find((b) => b.namn === bord);
+
+const nyGast: Gast = {
+  id: Date.now(),
+  namn,
+  osa,
+  specialkost,
+  plusOne,
+  bord,
+  bordId: valtBord ? valtBord.id : null,
+};
 
     setGaster((gamla) => [...gamla, nyGast]);
 
@@ -194,11 +241,11 @@ useEffect(() => {
     Ej placerad
   </option>
 
-  {allaBord.map((namn) => (
-    <option key={namn} value={namn}>
-      {namn}
-    </option>
-  ))}
+  {allaBord.map((bord) => (
+  <option key={bord.id} value={bord.namn}>
+    {bord.namn}
+  </option>
+))}
 
 </select>
 

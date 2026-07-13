@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 export default function Home() {
 
   const [antalGaster, setAntalGaster] = useState(0);
+  const [kommer, setKommer] = useState(0);
+  const [vantar, setVantar] = useState(0);
+  const [kanInteKomma, setKanInteKomma] = useState(0);
   const [budget, setBudget] = useState(0);
   const [betalt, setBetalt] = useState(0);
   const [todoKvar, setTodoKvar] = useState(0);
@@ -18,9 +21,22 @@ export default function Home() {
     const sparadeGaster = localStorage.getItem("gaster");
 
     if (sparadeGaster) {
-      const lista = JSON.parse(sparadeGaster);
-      setAntalGaster(lista.length);
-    }
+  const lista = JSON.parse(sparadeGaster);
+
+  setAntalGaster(lista.length);
+
+  setKommer(
+    lista.filter((gast:any) => gast.osa === "Kommer").length
+  );
+
+  setVantar(
+    lista.filter((gast:any) => gast.osa === "Väntar").length
+  );
+
+  setKanInteKomma(
+    lista.filter((gast:any) => gast.osa === "Kan inte komma").length
+  );
+}
 
 
     const sparadBudget = localStorage.getItem("budget");
@@ -134,7 +150,7 @@ if (sparadeBord) {
   </h2>
 
 
-  <div className="mt-5 grid gap-4 md:grid-cols-3">
+  <div className="mt-5 grid gap-4 md:grid-cols-6">
 
 
     <div>
@@ -168,6 +184,35 @@ if (sparadeBord) {
         {todoKvar}
       </p>
     </div>
+    <div>
+  <p className="text-sm text-green-200">
+    🟢 Kommer
+  </p>
+
+  <p className="text-3xl font-semibold">
+    {kommer}
+  </p>
+</div>
+
+<div>
+  <p className="text-sm text-green-200">
+    🟡 Väntar
+  </p>
+
+  <p className="text-3xl font-semibold">
+    {vantar}
+  </p>
+</div>
+
+<div>
+  <p className="text-sm text-green-200">
+    🔴 Kan inte
+  </p>
+
+  <p className="text-3xl font-semibold">
+    {kanInteKomma}
+  </p>
+</div>
 
 
   </div>
